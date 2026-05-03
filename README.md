@@ -1,14 +1,11 @@
 ---
-title: LegalLensAI
-emoji: 💻
-colorFrom: gray
-colorTo: purple
+title: Legal Lens AI
+colorFrom: green
+colorTo: blue
 sdk: streamlit
-sdk_version: 1.57.1
-python_version: '3.13'
+sdk_version: 1.32.0
 app_file: app.py
 pinned: false
 license: mit
+short_description: AI legal document analyzer in your language
 ---
-
-Check out the configuration reference at https://huggingface.co/docs/hub/spaces-config-reference
