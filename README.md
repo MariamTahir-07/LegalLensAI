@@ -4,7 +4,7 @@ emoji: 💻
 colorFrom: gray
 colorTo: purple
 sdk: streamlit
-sdk_version: 1.53.1
+sdk_version: 1.57.1
 python_version: '3.13'
 app_file: app.py
 pinned: false
