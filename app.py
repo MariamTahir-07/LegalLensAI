@@ -656,6 +656,16 @@ def get_score_color(score):
 def main():
     load_css()
 
+    # ── Init session state ──
+    if "doc_text_input" not in st.session_state:
+        st.session_state["doc_text_input"] = ""
+    if "analysis" not in st.session_state:
+        st.session_state["analysis"] = None
+    if "doc_text" not in st.session_state:
+        st.session_state["doc_text"] = ""
+    if "selected_lang" not in st.session_state:
+        st.session_state["selected_lang"] = "English"
+
     # Language selector (top right)
     top_cols = st.columns([3, 1])
     with top_cols[1]:
@@ -665,7 +675,7 @@ def main():
             label_visibility="collapsed",
             key="lang_select"
         )
-    
+
     ui = UI_STRINGS.get(selected_lang, UI_STRINGS["English"])
     lang_info = LANGUAGES[selected_lang]
 
@@ -682,7 +692,10 @@ def main():
     groq_api_key = os.environ.get("GROQ_API_KEY", "")
     if not groq_api_key:
         with st.expander("🔑 Enter Groq API Key", expanded=True):
-            groq_api_key = st.text_input("Groq API Key", type="password", placeholder="gsk_...")
+            groq_api_key = st.text_input(
+                "Groq API Key", type="password",
+                placeholder="gsk_...", key="api_key_input"
+            )
             st.markdown("[Get free key at console.groq.com](https://console.groq.com)", unsafe_allow_html=True)
 
     # ── INPUT SECTION ──
@@ -690,111 +703,94 @@ def main():
     st.markdown(f'<div class="card-title">📥 {ui["upload_label"]}</div>', unsafe_allow_html=True)
 
     col1, col2 = st.columns([1, 1], gap="large")
-    
+
     with col1:
         uploaded = st.file_uploader(
             ui["upload_help"],
             type=["pdf", "png", "jpg", "jpeg", "txt"],
-            label_visibility="visible"
+            label_visibility="visible",
+            key="file_uploader"
         )
-    
+
     with col2:
         pasted_text = st.text_area(
             ui["paste_label"],
+            value=st.session_state["doc_text_input"],
             placeholder=ui["paste_placeholder"],
             height=140,
-            key="pasted"
+            key="pasted_area"
         )
-    
-    # Sample + Action buttons
-    bcol1, bcol2, bcol3, bcol4 = st.columns([2, 1, 1, 1])
+
+    # ── BUTTONS ROW: Analyze | Sample | Clear ──
+    bcol1, bcol2, bcol3 = st.columns([2, 1, 1])
     with bcol1:
         st.markdown('<div class="analyze-btn">', unsafe_allow_html=True)
-        analyze_clicked = st.button(ui["analyze_btn"], use_container_width=True)
+        analyze_clicked = st.button(ui["analyze_btn"], use_container_width=True, key="analyze_btn")
         st.markdown('</div>', unsafe_allow_html=True)
     with bcol2:
-        if st.button(ui["sample_rent"], use_container_width=True):
-            st.session_state["pasted"] = RENT_SAMPLE
+        if st.button("📄 Try Sample Contract", use_container_width=True, key="sample_btn"):
+            st.session_state["doc_text_input"] = RENT_SAMPLE
+            st.session_state["analysis"] = None
+            st.session_state["doc_text"] = ""
             st.rerun()
     with bcol3:
-        if st.button(ui["sample_job"], use_container_width=True):
-            st.session_state["pasted"] = JOB_SAMPLE
-            st.rerun()
-    with bcol4:
-        if st.button(ui["clear_btn"], use_container_width=True):
-            st.session_state["pasted"] = ""
-            st.session_state.pop("analysis", None)
-            st.session_state.pop("doc_text", None)
+        if st.button(ui["clear_btn"], use_container_width=True, key="clear_btn"):
+            st.session_state["doc_text_input"] = ""
+            st.session_state["analysis"] = None
+            st.session_state["doc_text"] = ""
             st.rerun()
 
     st.markdown('</div>', unsafe_allow_html=True)
 
-    # ── ANALYSIS ──
+    # ── ANALYSIS LOGIC ──
     if analyze_clicked:
+        # Get API key (from env or from text input widget)
+        if not groq_api_key:
+            groq_api_key = st.session_state.get("api_key_input", "")
         if not groq_api_key:
             st.error("🔑 Please enter your Groq API key first!")
-            return
+            st.stop()
 
         doc_text = ""
-        
-        # Step progress
-        progress_placeholder = st.empty()
-        status_placeholder = st.empty()
-        
-        with progress_placeholder.container():
-            st.markdown(f"""
-            <div class="step-row">
-                <span class="step-badge active">1 · {ui['ocr_step'].split()[0]} Input</span>
-                <span class="step-arrow">→</span>
-                <span class="step-badge">2 · OCR</span>
-                <span class="step-arrow">→</span>
-                <span class="step-badge">3 · AI Analysis</span>
-                <span class="step-arrow">→</span>
-                <span class="step-badge">4 · Output</span>
-            </div>
-            """, unsafe_allow_html=True)
 
-        # Extract text
-        with status_placeholder:
-            with st.spinner(ui["ocr_step"]):
-                if uploaded:
-                    file_bytes = uploaded.read()
-                    if uploaded.type == "application/pdf":
-                        doc_text = extract_text_from_pdf(file_bytes)
-                    elif uploaded.type == "text/plain":
-                        doc_text = file_bytes.decode("utf-8", errors="ignore")
-                    else:
-                        doc_text = extract_text_from_image(file_bytes)
-                elif pasted_text and pasted_text.strip():
-                    doc_text = pasted_text.strip()
+        with st.spinner("📖 Reading your document..."):
+            if uploaded is not None:
+                file_bytes = uploaded.read()
+                if uploaded.type == "application/pdf":
+                    doc_text = extract_text_from_pdf(file_bytes)
+                elif uploaded.type == "text/plain":
+                    doc_text = file_bytes.decode("utf-8", errors="ignore")
+                else:
+                    doc_text = extract_text_from_image(file_bytes)
+            elif pasted_text and pasted_text.strip():
+                doc_text = pasted_text.strip()
+            elif st.session_state["doc_text_input"].strip():
+                doc_text = st.session_state["doc_text_input"].strip()
 
         if not doc_text or len(doc_text) < 50:
-            st.warning(ui["no_doc"])
-            return
+            st.warning("⚠️ No document found! Please upload a file, paste text, or click 'Try Sample Contract' first.")
+            st.stop()
 
         doc_text = clean_text(doc_text)
         st.session_state["doc_text"] = doc_text
+        st.session_state["selected_lang"] = selected_lang
 
-        # AI Analysis
-        with status_placeholder:
-            with st.spinner(ui["ai_step"]):
-                try:
-                    analysis = analyze_with_groq(doc_text, selected_lang, groq_api_key)
-                    st.session_state["analysis"] = analysis
-                    st.session_state["selected_lang"] = selected_lang
-                except json.JSONDecodeError as e:
-                    st.error(f"⚠️ AI response parsing error. Please try again. ({str(e)})")
-                    return
-                except Exception as e:
-                    st.error(f"⚠️ API Error: {str(e)}")
-                    return
+        with st.spinner("🧠 AI is analyzing legal clauses... (10–20 seconds)"):
+            try:
+                analysis = analyze_with_groq(doc_text, selected_lang, groq_api_key)
+                st.session_state["analysis"] = analysis
+            except json.JSONDecodeError as e:
+                st.error(f"⚠️ AI response error — please try again. Detail: {str(e)}")
+                st.stop()
+            except Exception as e:
+                st.error(f"⚠️ API Error: {str(e)}")
+                st.stop()
 
-        progress_placeholder.empty()
-        status_placeholder.empty()
         st.success(ui["done_step"])
+        st.rerun()
 
     # ── DISPLAY RESULTS ──
-    if "analysis" in st.session_state:
+    if st.session_state.get("analysis") is not None:
         analysis = st.session_state["analysis"]
         doc_text = st.session_state.get("doc_text", "")
         curr_lang = st.session_state.get("selected_lang", "English")
