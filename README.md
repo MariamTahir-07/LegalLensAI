@@ -3,8 +3,8 @@ title: LegalLensAI
 emoji: 💻
 colorFrom: gray
 colorTo: purple
-sdk: gradio
-sdk_version: 6.14.0
+sdk: streamlit
+sdk_version: 1.53.1
 python_version: '3.13'
 app_file: app.py
 pinned: false
