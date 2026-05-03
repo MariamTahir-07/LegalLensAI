@@ -560,7 +560,9 @@ def clean_text(text):
 
 def analyze_with_groq(text, language_name, groq_api_key):
     """Send text to Groq for legal analysis."""
-    client = Groq(api_key=groq_api_key)
+    import httpx
+    http_client = httpx.Client()
+    client = Groq(api_key=groq_api_key, http_client=http_client)
     
     lang_instruction = f"Respond ENTIRELY in {language_name}." if language_name != "English" else "Respond in English."
     
@@ -755,7 +757,7 @@ def main():
 
         with st.spinner("📖 Reading your document..."):
             if uploaded is not None:
-                file_bytes = uploaded.read()
+            file_bytes = bytes(uploaded.read())
                 if uploaded.type == "application/pdf":
                     doc_text = extract_text_from_pdf(file_bytes)
                 elif uploaded.type == "text/plain":
