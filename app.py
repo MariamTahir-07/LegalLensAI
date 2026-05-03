@@ -757,7 +757,7 @@ def main():
 
         with st.spinner("📖 Reading your document..."):
             if uploaded is not None:
-            file_bytes = bytes(uploaded.read())
+                file_bytes = bytes(uploaded.read())
                 if uploaded.type == "application/pdf":
                     doc_text = extract_text_from_pdf(file_bytes)
                 elif uploaded.type == "text/plain":
