@@ -1,79 +1,138 @@
-Legal Lens AI
-Legal Lens AI is an AI-powered legal document analyzer built with Streamlit. It helps users understand contracts and other legal documents by generating plain-language summaries, highlighting potential concerns, and presenting an AI-generated fairness score and recommendation.
-<p align="center">
-  <a href="https://huggingface.co/spaces/mariamtahir/LegalLensAI"><strong>View the Live Application on Hugging Face</strong></a>
-</p>Features
-- Document input: Upload PDF, JPG, JPEG, PNG, or TXT files, or paste document text directly.
-- Text extraction: Extract text from PDFs with PyMuPDF and from images with Tesseract OCR.
-- AI-powered analysis: Uses the Groq API with the llama-3.3-70b-versatile model to analyze document text.
-- Fairness and risk assessment: Generates a fairness score, risk level, and recommendation.
-- Clear findings: Presents a plain-language summary, potentially concerning clauses, risks or review points, and potential benefits.
-- Highlighted clauses: Highlights phrases identified as potentially dangerous, requiring review, or beneficial.
-- Multilingual output: Supports English, Urdu, Hindi, Arabic, French, and Spanish for analysis output.
-- Voice explanation: Generates an audio explanation using Google Text-to-Speech (gTTS).
-- Report export: Allows users to download the generated analysis as a text report.
-Tech Stack
-- Python
-- Streamlit – interactive web application
-- Groq API – LLM-powered document analysis
-- Llama 3.3 70B Versatile – language model used for analysis
-- PyMuPDF – PDF text extraction
-- Tesseract OCR / pytesseract – image text extraction
-- gTTS – text-to-speech generation
-- Pillow – image handling
-Project Structure
-LegalLensAI/
-├── app.py             # Streamlit application
-├── requirements.txt   # Python dependencies
-├── packages.txt       # System packages for deployment
-└── README.md          # Project documentation
-Run Locally
-1. Clone the repository
-git clone https://github.com/USERNAME/REPOSITORY-NAME.git
-cd REPOSITORY-NAME
-Replace the URL and directory name with your GitHub repository details.
-2. Create and activate a virtual environment (recommended)
-python -m venv .venv
-On Windows:
-.venv\Scripts\activate
-On macOS/Linux:
-source .venv/bin/activate
-3. Install Python dependencies
+# Legal Lens AI
+
+**An AI-powered legal document analysis tool designed to make legal agreements easier to understand, evaluate, and interpret.**
+
+[**Live Demo**](https://mariamtahir-legallensai.hf.space.)
+
+## Overview
+
+Legal Lens AI is an AI-powered application that analyzes legal documents and identifies potentially unfair clauses, contractual risks, warnings, and benefits.
+
+The application uses Large Language Models (LLMs) to generate accessible legal insights, helping users better understand complex legal language and make more informed decisions.
+
+It supports document uploads and direct text input, with multilingual analysis and voice-based summaries.
+
+## Key Features
+
+- **Document Analysis:** Upload PDF, PNG, JPG, JPEG, or TXT files, or paste document text directly.
+- **AI-Powered Insights:** Analyze legal documents using Groq's LLM API.
+- **Fairness Score:** Evaluate the overall fairness of a document on a scale of 0–100.
+- **Risk Assessment:** Classify documents into High, Medium, and Low risk levels.
+- **Clause Detection:** Identify potentially unfair clauses, contractual warnings, and risks.
+- **Benefits Identification:** Highlight favorable clauses and potential advantages.
+- **Document Highlighting:** Visually distinguish dangerous, warning, and beneficial phrases.
+- **Multilingual Support:** Generate analysis in English, Urdu, Hindi, Arabic, French, and Spanish.
+- **Voice Summaries:** Convert AI-generated summaries into speech.
+- **Report Export:** Download analysis results as a text report.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Core programming language |
+| Streamlit | Web application framework |
+| Groq API | LLM-powered legal document analysis |
+| Llama 3.3 70B Versatile | Language model |
+| PyMuPDF | PDF text extraction |
+| Tesseract OCR | Text extraction from images |
+| Pillow | Image processing |
+| gTTS | Text-to-speech generation |
+| HTML & CSS | Interface styling |
+
+## Application Workflow
+
+1. Upload a legal document or paste its text.
+2. Select the preferred analysis language.
+3. Provide a Groq API key.
+4. Initiate the analysis.
+5. Review the generated fairness score, risk assessment, warnings, risks, and benefits.
+6. Explore highlighted document clauses.
+7. Generate a voice summary or download the analysis report.
+
+## Installation and Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/YOUR-USERNAME/LegalLensAI.git
+cd LegalLensAI
+```
+
+### 2. Create a Virtual Environment (Optional)
+
+```bash
+python -m venv venv
+```
+
+Activate it on Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+### 3. Install Dependencies
+
+```bash
 pip install -r requirements.txt
-4. Install required system packages
-Tesseract OCR must also be installed on your machine and available on your system PATH. The packages.txt file lists the system packages used by the deployment environment:
-tesseract-ocr
-tesseract-ocr-urd
-tesseract-ocr-hin
-tesseract-ocr-ara
-libgl1
-For Windows, install a compatible Tesseract OCR distribution separately and ensure the executable is available to the application. The image OCR code currently requests the eng+urd language data.
-5. Configure your Groq API key
-Create an API key from the Groq Console.
+```
 
-Set it as an environment variable before starting the application.
+### 4. Install Tesseract OCR
 
-Windows PowerShell:
-$env:GROQ_API_KEY="your_groq_api_key"
-Windows CMD:
-set GROQ_API_KEY=your_groq_api_key
-macOS/Linux:
-export GROQ_API_KEY="your_groq_api_key"
-Alternatively, the application provides an input field for entering the API key at runtime.
-6. Start the application
+Install Tesseract OCR and ensure it is accessible in your system PATH.
+
+The application also requires the relevant language data packages for English and Urdu OCR.
+
+### 5. Configure the Groq API Key
+
+Obtain an API key from [Groq Console](https://console.groq.com/).
+
+Set the environment variable:
+
+**Windows CMD:**
+
+```bash
+set GROQ_API_KEY=your_api_key_here
+```
+
+Alternatively, enter your API key directly into the application when prompted.
+
+### 6. Run the Application
+
+```bash
 streamlit run app.py
-Streamlit will display a local URL in your terminal, usually http://localhost:8501.
-Environment Variables
-Variable	Purpose
-GROQ_API_KEY	API key used to access the Groq language model
+```
 
+The application will start locally and provide a URL to access the interface.
 
-Keep API keys private. Do not commit them to GitHub or include them in screenshots, logs, or public files.
-Disclaimer
-Legal Lens AI provides AI-generated information to help users review and understand legal documents. It is not a substitute for a qualified lawyer or professional legal advice. AI-generated scores, risk labels, summaries, and recommendations may be incomplete or inaccurate. Have important legal documents reviewed by a qualified legal professional before making decisions or signing.
-Deployment
-The application is deployed on Hugging Face Spaces.
+## Project Structure
 
-Live Application: https://huggingface.co/spaces/mariamtahir/LegalLensAI
-License
-The Hugging Face Space configuration currently specifies the MIT License. Include the corresponding LICENSE file in this repository if you intend to distribute the project under that license.
+```text
+LegalLensAI/
+│
+├── app.py
+├── requirements.txt
+├── packages.txt
+├── README.md
+└── .gitattributes
+```
+
+## Deployment
+
+The application is deployed using Hugging Face Spaces.
+
+**Live Application:**  
+https://huggingface.co/spaces/mariamtahir/LegalLensAI
+
+## Important Disclaimer
+
+Legal Lens AI is an AI-assisted document analysis tool intended for informational and educational purposes only. It does not provide professional legal advice, establish an attorney-client relationship, or replace consultation with a qualified legal professional.
+
+AI-generated assessments may contain inaccuracies and should be independently verified before making legal or contractual decisions.
+
+## License
+
+This project is released under the MIT License.
+
+---
+
+**Developed as an AI-powered solution to make legal document analysis more accessible and understandable.**
